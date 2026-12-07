@@ -1,0 +1,489 @@
+/* ==========================================================================
+   Game screen: HUD, feedback toasts, board, pegs, rings, base, status bar
+   ========================================================================== */
+
+/* ------------------------------------------------------------------- HUD */
+
+.hud {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  background: linear-gradient(180deg, rgba(21, 30, 66, 0.9) 0%, rgba(9, 14, 33, 0.94) 100%);
+  border: var(--frame) solid var(--line);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
+}
+
+.hud__title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.hud__logo {
+  font-size: clamp(11px, 2.6vw, 14px);
+  letter-spacing: 0.2em;
+  color: var(--yellow);
+  text-shadow: 2px 2px 0 #3d1d6b;
+  white-space: nowrap;
+}
+
+.hud__route {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+
+.hud__arrow {
+  color: var(--gold);
+}
+
+.hud__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stat {
+  min-width: 74px;
+  padding: 5px 9px;
+  background: rgba(6, 10, 26, 0.78);
+  border: var(--frame) solid rgba(42, 58, 114, 0.85);
+}
+
+.stat--wide {
+  min-width: 104px;
+}
+
+.stat__label {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+}
+
+.stat__value {
+  display: block;
+  font-size: 13px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud__actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* -------------------------------------------------------------- feedback */
+
+.feedback {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 7px 0;
+}
+
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 7px 12px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-align: left;
+  color: var(--ink-dim);
+  background: rgba(10, 16, 40, 0.85);
+  border: var(--frame) solid var(--line);
+}
+
+.toast--idle {
+  border-style: solid;
+  color: var(--ink-faint);
+}
+
+.toast--error {
+  color: #ffe4e8;
+  border-color: var(--red);
+  background: linear-gradient(180deg, rgba(92, 16, 32, 0.92) 0%, rgba(38, 6, 14, 0.94) 100%);
+  box-shadow: 0 0 20px rgba(255, 91, 110, 0.35);
+  animation: toast-in 0.16s steps(3);
+}
+
+.toast__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  font-size: 11px;
+  color: #2a0409;
+  background: var(--red);
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* ----------------------------------------------------------------- board */
+
+.board-wrap {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 2px 0 10px;
+}
+
+.board {
+  position: relative;
+  flex: 1;
+  min-height: 200px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(5, 8, 20, 0.4) 0%, rgba(10, 16, 40, 0.6) 100%);
+  border: var(--frame) solid rgba(42, 58, 114, 0.8);
+  box-shadow: inset 0 0 70px rgba(4, 6, 16, 0.9);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.board__backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 55% at 50% 100%, rgba(53, 224, 255, 0.1), rgba(53, 224, 255, 0) 70%),
+    repeating-linear-gradient(90deg, rgba(74, 104, 200, 0.07) 0 1px, rgba(74, 104, 200, 0) 1px 48px);
+}
+
+/* ------------------------------------------------------------------ pegs */
+
+.peg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.peg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border: 2px solid transparent;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.peg--target::before {
+  border-color: rgba(240, 165, 0, 0.55);
+  background: linear-gradient(180deg, rgba(240, 165, 0, 0.12) 0%, rgba(240, 165, 0, 0) 62%);
+}
+
+.peg--source::before {
+  border-color: var(--yellow);
+  background: linear-gradient(180deg, rgba(255, 224, 102, 0.18) 0%, rgba(255, 224, 102, 0) 70%);
+  box-shadow: inset 0 0 34px rgba(255, 224, 102, 0.16);
+}
+
+.peg--valid::before {
+  border-color: var(--green);
+  background: linear-gradient(180deg, rgba(74, 222, 128, 0.16) 0%, rgba(74, 222, 128, 0) 70%);
+  box-shadow: inset 0 0 34px rgba(74, 222, 128, 0.14);
+}
+
+.peg--invalid::before {
+  border-color: var(--red);
+  background: linear-gradient(180deg, rgba(255, 91, 110, 0.16) 0%, rgba(255, 91, 110, 0) 70%);
+}
+
+.peg__inner {
+  position: absolute;
+  inset: 0;
+  /* Lift the whole peg (pole, rings, labels) above .base, which is z-index 3.
+     Without this the wooden stand and its upward shadow paint over the bottom
+     of the ring stacks and the rings look like they sink into the stand. */
+  z-index: 4;
+}
+
+.peg__pole {
+  position: absolute;
+  left: 50%;
+  width: 12px;
+  margin-left: -6px;
+  background: linear-gradient(180deg, #93a0d4 0%, #41528f 45%, #1d2650 100%);
+  border-radius: 1px;
+  box-shadow:
+    inset 3px 0 0 rgba(255, 255, 255, 0.16),
+    inset -3px 0 0 rgba(0, 0, 0, 0.38);
+}
+
+.peg__cap {
+  position: absolute;
+  left: 50%;
+  width: 22px;
+  height: 8px;
+  margin-left: -11px;
+  background: linear-gradient(180deg, #c2cdf2 0%, #56659f 100%);
+  border-radius: 1px;
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    0 0 10px rgba(122, 143, 220, 0.3);
+}
+
+.peg--target .peg__cap {
+  background: linear-gradient(180deg, #ffe9a8 0%, var(--gold) 100%);
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    0 0 12px rgba(255, 224, 102, 0.6);
+}
+
+.peg__rings {
+  position: absolute;
+  inset: 0;
+}
+
+.peg__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 4px 26px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.peg__label-name {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--ink-faint);
+}
+
+.peg--target .peg__label-name {
+  color: var(--gold);
+}
+
+.peg__tags {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.peg__label-tag {
+  padding: 1px 4px;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: var(--bg-0);
+  background: var(--gold);
+}
+
+.peg__label-tag--ok {
+  background: var(--green);
+  color: #04160c;
+}
+
+.peg__label-tag--no {
+  background: var(--red);
+  color: #2a0409;
+}
+
+.peg__hit {
+  position: absolute;
+  inset: 0;
+  /* Must stay the topmost layer of the column, above .peg__inner (4) and the
+     travelling ring (5), so taps and drags always land on the hit area. */
+  z-index: 6;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.peg__hit:active {
+  cursor: grabbing;
+}
+
+.peg__hit:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: -6px;
+}
+
+/* ----------------------------------------------------------------- rings */
+
+.ring {
+  position: absolute;
+  background: var(--ring-color, #4d8bff);
+  border-radius: 1px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.42),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset -8px 0 0 rgba(0, 0, 0, 0.16);
+  transition:
+    bottom 0.16s ease-out,
+    left 0.16s ease-out,
+    width 0.16s ease-out,
+    height 0.16s ease-out;
+}
+
+/* Below 8px tall the bevel would swallow the ring, so it flattens out. */
+.ring--thin {
+  border-radius: 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+
+.ring--armed {
+  outline: 2px solid var(--yellow);
+  outline-offset: 1px;
+  animation: ring-armed 0.9s steps(2, end) infinite;
+}
+
+@keyframes ring-armed {
+  0%,
+  100% {
+    filter: brightness(1.25);
+  }
+  50% {
+    filter: brightness(1.6);
+  }
+}
+
+.ring--blocked {
+  outline: 2px dashed var(--red);
+  outline-offset: 1px;
+}
+
+.ring--lifted {
+  opacity: 0.22;
+  filter: saturate(0.35);
+}
+
+.ring--flying {
+  opacity: 0;
+}
+
+.ring--flight {
+  z-index: 5;
+  animation-name: ring-flight;
+  animation-timing-function: steps(8, end);
+  animation-fill-mode: forwards;
+}
+
+@keyframes ring-flight {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(calc(var(--dx, 0px) * 0.5), calc(var(--dy, 0px) * 0.5 - 24px), 0);
+  }
+  100% {
+    transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0);
+  }
+}
+
+.ring--ghost {
+  z-index: 6;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  opacity: 0.92;
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.45));
+}
+
+/* ------------------------------------------------------------------ base */
+
+.base {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.base__top {
+  height: 4px;
+  background: linear-gradient(180deg, #d5ac74 0%, #8a6136 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.base__body {
+  position: relative;
+  height: calc(100% - 4px);
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.2) 0 2px, rgba(0, 0, 0, 0) 2px 24px),
+    linear-gradient(180deg, #7d5932 0%, #4a3319 100%);
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.5),
+    0 -6px 20px rgba(0, 0, 0, 0.5);
+}
+
+.base__bolt {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 34% 32%, #e6ecff 0%, #6b7bb5 58%, #2a3a72 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.65);
+}
+
+.base__bolt--target {
+  background: radial-gradient(circle at 34% 32%, #fff6cf 0%, var(--gold) 58%, #7a4b00 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.65),
+    0 0 12px rgba(255, 224, 102, 0.75);
+}
+
+/* ------------------------------------------------------------- statusbar */
+
+.statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 7px 2px 0;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+}
+
+.statusbar__item strong {
+  color: var(--cyan);
+}
+
+.statusbar__item--dim {
+  margin-left: auto;
+  opacity: 0.72;
+}
+
+@media (max-width: 640px) {
+  .statusbar__item--dim {
+    width: 100%;
+    margin-left: 0;
+  }
+}

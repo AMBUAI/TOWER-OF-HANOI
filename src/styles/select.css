@@ -1,0 +1,473 @@
+/* ==========================================================================
+   Ring selection screen: title block, ring picker, theory check, peg setup
+   ========================================================================== */
+
+.select {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 2px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-bright) transparent;
+}
+
+.select::-webkit-scrollbar {
+  width: 8px;
+}
+
+.select::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* ------------------------------------------------------------------ title */
+
+.title-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0 4px;
+  text-align: center;
+}
+
+.title-block__logo {
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.45));
+}
+
+.title-block__sub {
+  width: min(100%, 268px);
+  opacity: 0.92;
+}
+
+/* ------------------------------------------------------------------ grid */
+
+.select__grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 780px) {
+  .select__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .select__grid > .panel:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1120px) {
+  .select__grid {
+    grid-template-columns: 1.08fr 1fr 1.08fr;
+  }
+
+  .select__grid > .panel:nth-child(3) {
+    grid-column: auto;
+  }
+}
+
+/* ------------------------------------------------------------- ring picker */
+
+.ringpick {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ringpick__display {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 8px 14px;
+  border-bottom: 2px solid rgba(74, 104, 200, 0.35);
+  background: radial-gradient(80% 120% at 50% 100%, rgba(53, 224, 255, 0.14), rgba(53, 224, 255, 0) 70%);
+}
+
+.ringpick__value {
+  font-size: clamp(42px, 11vw, 68px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--yellow);
+  text-shadow:
+    3px 3px 0 #3d1d6b,
+    0 0 20px rgba(255, 224, 102, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+.ringpick__unit {
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: var(--cyan);
+}
+
+.ringpick__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.stepper {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink);
+  background: linear-gradient(180deg, #1e2a56 0%, #131b3e 100%);
+  border: var(--frame) solid var(--line);
+  border-radius: 0;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.14),
+    0 3px 0 var(--pixel-shadow);
+}
+
+.stepper:hover:not(:disabled) {
+  filter: brightness(1.35);
+}
+
+.stepper:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.1), 0 1px 0 var(--pixel-shadow);
+}
+
+.stepper:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.ringpick__input {
+  width: 96px;
+  height: 44px;
+  padding: 0 6px;
+  text-align: center;
+  font-size: 17px;
+  color: var(--ink);
+  background: #060a1c;
+  border: var(--frame) solid var(--line);
+  border-radius: 0;
+  box-shadow: inset 0 0 0 2px rgba(8, 13, 33, 0.9);
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.ringpick__input::-webkit-outer-spin-button,
+.ringpick__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.ringpick__input:focus {
+  border-color: var(--cyan);
+  outline: none;
+}
+
+.ringpick__input.is-invalid {
+  color: #ffd6dc;
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 2px rgba(198, 43, 68, 0.35);
+}
+
+/* ---------------------------------------------------------------- slider */
+
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 12px;
+  background: linear-gradient(180deg, #0a1028 0%, #141d40 100%);
+  border: var(--frame) solid var(--line);
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 30px;
+  margin-top: -9px;
+  background: linear-gradient(180deg, var(--yellow) 0%, var(--gold) 100%);
+  border: var(--frame) solid #7a4b00;
+  box-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.5),
+    0 0 12px rgba(255, 224, 102, 0.5);
+  cursor: grab;
+}
+
+.slider:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+
+.slider:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.slider::-moz-range-track {
+  height: 12px;
+  background: linear-gradient(180deg, #0a1028 0%, #141d40 100%);
+  border: var(--frame) solid var(--line);
+}
+
+.slider::-moz-range-thumb {
+  width: 14px;
+  height: 28px;
+  border-radius: 0;
+  background: linear-gradient(180deg, var(--yellow) 0%, var(--gold) 100%);
+  border: var(--frame) solid #7a4b00;
+}
+
+/* --------------------------------------------------------------- presets */
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.chip {
+  min-width: 42px;
+  padding: 7px 9px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--ink-dim);
+  background: rgba(10, 16, 40, 0.7);
+  border: var(--frame) solid var(--line);
+  border-radius: 0;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip:hover {
+  color: var(--ink);
+  border-color: var(--line-bright);
+}
+
+.chip.is-active {
+  color: #2a1700;
+  background: linear-gradient(180deg, var(--yellow) 0%, var(--gold) 100%);
+  border-color: #7a4b00;
+  box-shadow: 0 0 14px rgba(255, 224, 102, 0.4);
+}
+
+/* ----------------------------------------------------------- theory check */
+
+.minmoves {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.minmoves__label {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+}
+
+.minmoves__value {
+  font-size: clamp(17px, 4.2vw, 24px);
+  line-height: 1.3;
+  color: var(--green-soft);
+  text-shadow: 0 0 14px rgba(74, 222, 128, 0.35);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.minmoves__formula {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+  overflow-wrap: anywhere;
+}
+
+.minmoves__note {
+  font-size: 10px;
+  line-height: 1.8;
+  color: var(--ink-faint);
+}
+
+/* ------------------------------------------------------------- preview */
+
+.preview-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.preview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  height: 138px;
+  padding: 8px 8px 10px;
+  background: linear-gradient(180deg, rgba(4, 7, 18, 0.9) 0%, rgba(10, 16, 40, 0.75) 100%);
+  border: var(--frame) solid var(--line);
+  box-shadow: inset 0 0 30px rgba(4, 6, 16, 0.9);
+}
+
+.preview__peg {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 0;
+  padding-bottom: 8px;
+}
+
+.preview__flag {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 7px;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+
+.preview__pole {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 4px;
+  height: 88%;
+  margin-left: -2px;
+  background: linear-gradient(180deg, #7b8ac6 0%, #33417c 60%, #1d2650 100%);
+}
+
+.preview__peg--target .preview__pole {
+  background: linear-gradient(180deg, var(--gold) 0%, #a56a00 100%);
+  box-shadow: 0 0 8px rgba(240, 165, 0, 0.5);
+}
+
+.preview__stack {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  /* Rings carry an explicit width, so without this they snap to the left edge
+     and the tower reads as a staircase instead of a centred pyramid. */
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.preview__ring {
+  display: block;
+  flex: 0 0 auto;
+  min-height: 1px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+
+/* --------------------------------------------------------------- peg setup */
+
+.pegsetup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pegsetup__row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pegsetup__label {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+}
+
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.seg__btn {
+  padding: 9px 6px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--ink-dim);
+  background: rgba(6, 10, 26, 0.8);
+  border: var(--frame) solid var(--line);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.seg__btn:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--line-bright);
+}
+
+.seg__btn.is-active {
+  color: #041022;
+  background: linear-gradient(180deg, var(--cyan) 0%, #199cc0 100%);
+  border-color: #0d6b85;
+  box-shadow: 0 0 14px rgba(53, 224, 255, 0.4);
+}
+
+.seg__btn:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------------ rules */
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 14px 0;
+}
+
+.rules li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 10px;
+  line-height: 1.7;
+  letter-spacing: 0.08em;
+  color: var(--ink-dim);
+}
+
+.rules li::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--cyan);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+
+@media (min-width: 780px) and (max-width: 1119px) {
+  .rules {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+}
